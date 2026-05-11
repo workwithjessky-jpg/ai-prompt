@@ -1,0 +1,259 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 1rem 0; }
+.header { margin-bottom: 1.5rem; }
+.header h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.header p { font-size: 13px; color: var(--color-text-secondary); }
+.categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+.cat-btn { font-size: 12px; padding: 6px 14px; border-radius: 999px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.cat-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.cat-btn.active { background: var(--color-background-secondary); border-color: var(--color-border-primary); color: var(--color-text-primary); font-weight: 500; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+select, input[type=text], textarea { width: 100%; font-size: 14px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--color-border-primary); }
+textarea { resize: vertical; min-height: 70px; }
+.gen-btn { margin-top: 12px; width: 100%; padding: 10px; font-size: 14px; font-weight: 500; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-primary); border-radius: var(--border-radius-md); color: var(--color-text-primary); cursor: pointer; transition: all 0.15s; }
+.gen-btn:hover { border-color: var(--color-border-secondary); }
+.gen-btn:active { transform: scale(0.99); }
+.output-area { margin-top: 1.5rem; }
+.output-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.prompt-box { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; font-size: 13px; line-height: 1.75; color: var(--color-text-primary); white-space: pre-wrap; word-break: break-word; min-height: 120px; }
+.copy-row { display: flex; gap: 8px; margin-top: 10px; }
+.copy-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.copy-btn:hover { color: var(--color-text-primary); border-color: var(--color-border-primary); }
+.copy-btn.copied { color: var(--color-text-success); border-color: var(--color-border-success); }
+.gen-more-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.gen-more-btn:hover { color: var(--color-text-primary); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--color-border-secondary); border-top-color: var(--color-text-secondary); border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+.prompt-history { display: flex; flex-direction: column; gap: 8px; }
+.history-item { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.1s; }
+.history-item:hover { background: var(--color-background-tertiary); }
+.history-item-label { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+.history-item-cat { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">AI Prompt Generator for Virtual Assistant tasks</h2>
+
+  <div class="header">
+    <h2>Prompt generator</h2>
+    <p>Pick a category, fill in context, and get a ready-to-paste AI prompt.</p>
+  </div>
+
+  <div class="categories" id="cats"></div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Task type</label>
+      <select id="task-type"></select>
+    </div>
+    <div class="form-group">
+      <label>Target AI tool</label>
+      <select id="ai-tool">
+        <option value="Claude">Claude</option>
+        <option value="ChatGPT">ChatGPT</option>
+        <option value="Gemini">Gemini</option>
+        <option value="Canva AI">Canva AI</option>
+        <option value="image generator">Image generator (Midjourney / DALL-E)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Client / Industry</label>
+      <input type="text" id="client" placeholder="e.g. Glimmer Janitorial, Cobb Realty…" />
+    </div>
+    <div class="form-group">
+      <label>Tone</label>
+      <select id="tone">
+        <option value="professional but conversational">Professional but conversational</option>
+        <option value="warm and empathetic">Warm and empathetic</option>
+        <option value="formal and corporate">Formal and corporate</option>
+        <option value="casual and Gen Z">Casual and Gen Z</option>
+        <option value="bold and sales-driven">Bold and sales-driven</option>
+        <option value="storytelling and emotional">Storytelling and emotional</option>
+        <option value="neutral and informational">Neutral and informational</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group" style="margin-bottom:12px">
+    <label>Key details / context</label>
+    <textarea id="details" placeholder="Add specifics: topic, audience, platform, goal, length, examples…"></textarea>
+  </div>
+
+  <button class="gen-btn" id="gen-btn" onclick="generatePrompt()">Generate prompt ↗</button>
+
+  <div class="output-area" id="output-area" style="display:none">
+    <hr class="divider" />
+    <div class="output-label">Your ready-to-use prompt</div>
+    <div class="prompt-box" id="prompt-out"></div>
+    <div class="copy-row">
+      <button class="copy-btn" id="copy-btn" onclick="copyPrompt()"><i class="ti ti-copy" aria-hidden="true"></i> Copy prompt</button>
+      <button class="gen-more-btn" onclick="generatePrompt()"><i class="ti ti-refresh" aria-hidden="true"></i> Regenerate</button>
+    </div>
+  </div>
+
+  <div id="history-section" style="display:none">
+    <hr class="divider" />
+    <div class="output-label" style="margin-bottom:10px">Recent prompts</div>
+    <div class="prompt-history" id="history-list"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "Email & communication": {
+    tasks: ["Cold outreach email","Follow-up email","Client update email","Proposal email","Invoice follow-up","Onboarding welcome email","Apology or service recovery email","Internal team announcement","Referral request email","Meeting recap email"],
+  },
+  "Social media": {
+    tasks: ["Instagram caption","Facebook post","LinkedIn post","Reel script","Carousel copy (slide by slide)","Story caption","Hashtag set","Bio rewrite","Content calendar (monthly)","Engagement reply"],
+  },
+  "Real estate content": {
+    tasks: ["Property listing description","Open house announcement","Just listed / just sold post","Agent bio","Buyer/seller tips post","Market update caption","Testimonial post","Neighborhood spotlight","Client appreciation post","Real estate reel script"],
+  },
+  "Admin & operations": {
+    tasks: ["SOP creation","Meeting agenda","Staff announcement","Job posting / hiring message","Onboarding checklist","Policy reminder","Performance feedback","Vendor communication","Contract summary","Task delegation message"],
+  },
+  "Content & creative": {
+    tasks: ["Blog intro paragraph","Newsletter draft","Storytelling caption","Brand voice guide","Product/service description","FAQ section","Testimonial rewrite","Tagline or slogan ideas","Event announcement","Emotional / values-driven post"],
+  },
+  "AI image prompts": {
+    tasks: ["Professional headshot prompt","Team photo prompt","Office / workspace scene","Product flat lay","Social media graphic concept","Lifestyle photo prompt","Brand mood board prompt","Event flyer concept","Before/after transformation","Abstract / brand art prompt"],
+  },
+  "Janitorial & cleaning": {
+    tasks: ["RFP introduction paragraph","Scope of work summary","Client proposal email","Cleaning checklist","Safety compliance note","Staff scheduling message","Inspection report summary","Bid cover letter","Service agreement intro","Client testimonial request"],
+  },
+  "Prompt engineering": {
+    tasks: ["Improve an existing prompt","Turn a vague idea into a structured prompt","Write a system prompt for a GPT","Create a reusable prompt template","Adapt a prompt for a different AI tool","Write a chain-of-thought prompt","Create a few-shot example prompt","Build a roleplay / persona prompt","Debug a prompt that gave bad output","Write a prompt for image generation"],
+  },
+};
+
+const catEl = document.getElementById('cats');
+const taskEl = document.getElementById('task-type');
+let activeCat = Object.keys(DATA)[0];
+
+function renderCats() {
+  catEl.innerHTML = '';
+  Object.keys(DATA).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (cat === activeCat ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { activeCat = cat; renderCats(); renderTasks(); };
+    catEl.appendChild(b);
+  });
+}
+
+function renderTasks() {
+  taskEl.innerHTML = '';
+  DATA[activeCat].tasks.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    taskEl.appendChild(o);
+  });
+}
+
+renderCats();
+renderTasks();
+
+const history = [];
+
+async function generatePrompt() {
+  const task = taskEl.value;
+  const tool = document.getElementById('ai-tool').value;
+  const client = document.getElementById('client').value.trim();
+  const tone = document.getElementById('tone').value;
+  const details = document.getElementById('details').value.trim();
+  const btn = document.getElementById('gen-btn');
+  const out = document.getElementById('output-area');
+  const box = document.getElementById('prompt-out');
+
+  btn.innerHTML = '<span class="spinner"></span> Building your prompt…';
+  btn.disabled = true;
+  out.style.display = 'block';
+  box.textContent = '';
+
+  const systemPrompt = `You are an expert prompt engineer. Your job is to write a single, ready-to-use AI prompt that someone can paste directly into ${tool} to complete a specific task.
+
+The prompt you write must:
+- Be detailed, structured, and specific
+- Include: role/persona for the AI, clear task description, context, tone guidance, formatting instructions, and any constraints
+- Sound natural and human — not robotic or over-engineered
+- Be optimized for high-quality output from ${tool}
+- Match the tone: ${tone}
+- Be immediately copy-pasteable with no extra explanation needed
+
+Output ONLY the prompt itself. No preamble, no "Here is your prompt:", no markdown code blocks. Just the raw prompt text, ready to paste.`;
+
+  const userMsg = `Write a prompt for this task:
+Category: ${activeCat}
+Task: ${task}
+Client/Industry: ${client || 'general business'}
+Tone: ${tone}
+Extra context: ${details || 'none'}
+Target AI tool: ${tool}
+
+Remember: output only the ready-to-paste prompt. Nothing else.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userMsg }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || 'Something went wrong. Try again.';
+    box.textContent = text;
+
+    history.unshift({ cat: activeCat, task, text });
+    if (history.length > 5) history.pop();
+    renderHistory();
+  } catch(e) {
+    box.textContent = 'Error generating prompt. Check your connection and try again.';
+  }
+
+  btn.innerHTML = 'Generate prompt ↗';
+  btn.disabled = false;
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-out').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> Copy prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function renderHistory() {
+  if (history.length === 0) return;
+  const sec = document.getElementById('history-section');
+  const list = document.getElementById('history-list');
+  sec.style.display = 'block';
+  list.innerHTML = '';
+  history.forEach((h, i) => {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.onclick = () => { document.getElementById('prompt-out').textContent = h.text; document.getElementById('output-area').style.display = 'block'; };
+    item.innerHTML = `<div><div class="history-item-label">${h.task}</div><div class="history-item-cat">${h.cat}</div></div><span class="tag">View</span>`;
+    list.appendChild(item);
+  });
+}
+</script>
